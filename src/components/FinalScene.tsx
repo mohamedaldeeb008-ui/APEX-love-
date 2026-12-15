@@ -11,7 +11,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { JOURNEY_QUESTIONS, Language, SECRET_NOTES, SecretNote, UI_COPY } from '../data/content';
-import { EXPERIENCE_ID } from '../shared/experienceMeta';
+import { submitConsentedAnswers } from '../utils/emailDelivery';
 import { SecretNoteTrigger } from './SecretNoteTrigger';
 
 interface FinalSceneProps {
@@ -25,7 +25,6 @@ interface FinalSceneProps {
   onOpenSecret: (id: string) => void;
   onCloseSecret: () => void;
   onScrollToSection: (sectionId: string) => void;
-  onOpenOwnerSpace: () => void;
 }
 
 function generateSubmissionId(): string {
@@ -46,7 +45,6 @@ export const FinalScene: React.FC<FinalSceneProps> = ({
   onOpenSecret,
   onCloseSecret,
   onScrollToSection,
-  onOpenOwnerSpace,
 }) => {
   const [submitStatus, setSubmitStatus] = useState<
     'idle' | 'submitting' | 'confirmed' | 'declined' | 'error'
@@ -110,35 +108,22 @@ export const FinalScene: React.FC<FinalSceneProps> = ({
     setSubmitErrorMsg('');
 
     try {
-      const response = await fetch('/api/submissions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          submissionId: submissionIdRef.current,
-          experienceId: EXPERIENCE_ID,
-          answers: selectedAnswers,
-          skippedQuestionIds: skippedQuestions,
-          heartNote: heartNote.trim(),
-          language: lang,
-          consentGiven: true,
-        }),
+      const result = await submitConsentedAnswers({
+        submissionId: submissionIdRef.current,
+        answers: selectedAnswers,
+        skippedQuestionIds: skippedQuestions,
+        heartNote: heartNote.trim(),
+        language: lang,
+        consentGiven: true,
       });
 
-      const data = (await response.json()) as {
-        ok?: boolean;
-        id?: string;
-        createdAt?: string;
-        emailDelivered?: boolean;
-        error?: string;
-      };
-
-      if (!response.ok || !data.ok || !data.id || data.emailDelivered !== true) {
+      if (!result.ok) {
         setSubmitStatus('error');
-        setSubmitErrorMsg(data.error || UI_COPY.finale.sentErrorFallback[lang]);
+        setSubmitErrorMsg(result.error || UI_COPY.finale.sentErrorFallback[lang]);
         return;
       }
 
-      setConfirmedTimestamp(data.createdAt || new Date().toISOString());
+      setConfirmedTimestamp(result.createdAt || new Date().toISOString());
       setSubmitStatus('confirmed');
     } catch {
       setSubmitStatus('error');
@@ -412,20 +397,11 @@ export const FinalScene: React.FC<FinalSceneProps> = ({
           </div>
         </motion.div>
 
-        {/* Quiet APEX Love Attribution Footer + Discreet Owner Access */}
-        <footer className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--bu-gold)]/15 pt-8 text-center">
+        {/* Quiet APEX Love Attribution Footer */}
+        <footer className="mt-12 flex items-center justify-center border-t border-[var(--bu-gold)]/15 pt-8 text-center">
           <p className="text-xs tracking-wide text-[var(--bu-rose)]/65">
             {UI_COPY.footer.credit[lang]}
           </p>
-
-          <button
-            type="button"
-            onClick={onOpenOwnerSpace}
-            className="inline-flex min-h-[36px] items-center gap-1.5 px-3 py-1 text-xs text-[var(--bu-rose)]/45 hover:text-[var(--bu-gold)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)] rounded"
-          >
-            <Lock className="h-3 w-3" aria-hidden="true" />
-            <span>{UI_COPY.owner.footerTrigger[lang]}</span>
-          </button>
         </footer>
       </div>
     </section>

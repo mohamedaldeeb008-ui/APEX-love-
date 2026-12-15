@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Volume2, VolumeX, Sparkles } from 'lucide-react';
-import {
-  DEFAULT_STUDIO_CONFIG,
-  sanitizeStudioConfig,
-  type StudioConfig,
-} from './shared/studioConfig';
+import { DEFAULT_STUDIO_CONFIG } from './shared/studioConfig';
 import { Language, SECRET_NOTES, UI_COPY } from './data/content';
 import { ambientAudio } from './utils/ambientMusic';
 import { CozyWinterBackdrop } from './components/CozyWinterBackdrop';
@@ -16,7 +12,6 @@ import { InteractiveJourney } from './components/InteractiveJourney';
 import { HeartSpace } from './components/HeartSpace';
 import { PhotoGallery } from './components/PhotoGallery';
 import { FinalScene } from './components/FinalScene';
-import { OwnerSpaceModal } from './components/OwnerSpaceModal';
 
 const STORAGE_KEY_SECRETS = 'apex_love_kamee_secrets_v1';
 
@@ -43,34 +38,7 @@ export default function App() {
     return [];
   });
 
-  const [publishedConfig, setPublishedConfig] = useState<StudioConfig>(DEFAULT_STUDIO_CONFIG);
-  const [previewConfig, setPreviewConfig] = useState<StudioConfig | null>(null);
-  const [ownerModalOpen, setOwnerModalOpen] = useState(false);
-
-  const activeConfig = previewConfig ?? publishedConfig;
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/studio/published')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { config?: StudioConfig } | null) => {
-        if (active && data?.config) {
-          setPublishedConfig(sanitizeStudioConfig(data.config));
-        }
-      })
-      .catch(() => {
-        // fallback cleanly to DEFAULT_STUDIO_CONFIG
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (window.location.hash === '#owner' || window.location.search.includes('owner=1')) {
-      setOwnerModalOpen(true);
-    }
-  }, []);
+  const activeConfig = DEFAULT_STUDIO_CONFIG;
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -271,7 +239,6 @@ export default function App() {
               onOpenSecret={handleOpenSecret}
               onCloseSecret={() => setOpenSecretId(null)}
               onScrollToSection={scrollToSection}
-              onOpenOwnerSpace={() => setOwnerModalOpen(true)}
             />
           </main>
         </div>
@@ -312,15 +279,6 @@ export default function App() {
           </button>
         </div>
 
-        <OwnerSpaceModal
-          isOpen={ownerModalOpen}
-          lang={lang}
-          publishedConfig={publishedConfig}
-          previewConfig={previewConfig}
-          onChangePreviewConfig={setPreviewConfig}
-          onPublishedUpdate={setPublishedConfig}
-          onClose={() => setOwnerModalOpen(false)}
-        />
       </div>
     </MotionConfig>
   );
