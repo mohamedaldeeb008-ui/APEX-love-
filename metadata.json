@@ -1,0 +1,6 @@
+{
+  "name": "Between Us — بيننا شيء جميل",
+  "description": "APEX Love personalized bilingual romantic interactive website for Kamee.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
