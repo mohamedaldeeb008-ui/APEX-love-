@@ -27,7 +27,7 @@ interface PhotoGalleryProps {
 }
 
 const STORAGE_KEY_GALLERY = 'apex_love_kamee_gallery_v1';
-const MAX_GALLERY_FRAMES = 6; // 1 optional main + up to 5 gallery photographs
+const MAX_GALLERY_FRAMES = 6;
 
 function buildDefaultItems(): PhotoItem[] {
   return INITIAL_GALLERY_SLOTS.map((slot) => ({
@@ -82,10 +82,9 @@ const ArchivalPlaceholderArt: React.FC<{ isMain?: boolean; indexLabel: string }>
   isMain,
   indexLabel,
 }) => (
-  <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#2e0a16] via-[#240711] to-[#19050b] p-6 text-center">
-    {/* Corner filigree */}
+  <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[var(--bu-surface)] to-[var(--bu-canvas)] p-6 text-center">
     <svg
-      className="pointer-events-none absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] text-[#e2c178]/25"
+      className="pointer-events-none absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] text-[var(--bu-gold)]/25"
       viewBox="0 0 200 150"
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -94,11 +93,11 @@ const ArchivalPlaceholderArt: React.FC<{ isMain?: boolean; indexLabel: string }>
     </svg>
     <div className="relative z-10 flex flex-col items-center gap-3">
       <div
-        className={`flex items-center justify-center rounded-full border border-[#e2c178]/35 bg-[#19050b]/60 ${
+        className={`flex items-center justify-center rounded-full border border-[var(--bu-gold)]/35 bg-[var(--bu-canvas)]/60 ${
           isMain ? 'h-16 w-16' : 'h-12 w-12'
         }`}
       >
-        <span className="font-display text-lg text-[#e2c178]">{indexLabel}</span>
+        <span className="font-display text-lg text-[var(--bu-gold)]">{indexLabel}</span>
       </div>
     </div>
   </div>
@@ -217,19 +216,18 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
   return (
     <section
       id="gallery"
-      className="relative border-b border-[#e2c178]/15 py-16 sm:py-24"
+      className="relative border-b border-[var(--bu-gold)]/15 py-16 sm:py-22"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
         <div className="mb-10 sm:mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-3">
-            <p className="text-xs sm:text-sm tracking-wide text-[#e2c178]">
+            <p className="text-xs sm:text-sm tracking-wide text-[var(--bu-gold)]">
               {UI_COPY.gallery.sectionKicker[lang]}
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#fbf7f5] text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-medium text-[var(--bu-cream)] text-balance">
               {UI_COPY.gallery.sectionTitle[lang]}
             </h2>
-            <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[#f4c7d0]/80">
+            <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--bu-rose)]/85">
               {UI_COPY.gallery.sectionLead[lang]}
             </p>
           </div>
@@ -247,9 +245,12 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
         </div>
 
         {/* Optional Main Photograph Frame */}
-        <div className="mb-10 overflow-hidden rounded-2xl border border-[#e2c178]/30 bg-[#240711]/90 shadow-xl">
+        <div
+          style={{ borderRadius: 'var(--bu-radius)' }}
+          className="mb-10 overflow-hidden border border-[var(--bu-gold)]/28 bg-[var(--bu-surface)]/90 shadow-xl"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <div className="relative min-h-[260px] sm:min-h-[340px] lg:col-span-7 overflow-hidden bg-[#19050b]">
+            <div className="relative min-h-[250px] sm:min-h-[330px] lg:col-span-7 overflow-hidden bg-[var(--bu-canvas)]">
               {mainItem.imageUrl ? (
                 <motion.div
                   key={mainItem.imageUrl}
@@ -268,7 +269,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                     type="button"
                     onClick={() => setLightboxId(mainItem.id)}
                     aria-label={lang === 'ar' ? 'تكبير الصورة' : 'Expand photograph'}
-                    className="absolute bottom-3 end-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#e2c178]/40 bg-[#19050b]/80 text-[#fbf7f5] backdrop-blur-sm hover:border-[#e2c178] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
+                    className="absolute bottom-3 end-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--bu-gold)]/40 bg-[var(--bu-canvas)]/80 text-[var(--bu-cream)] backdrop-blur-sm hover:border-[var(--bu-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
                   >
                     <Maximize2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -280,13 +281,13 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
 
             <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-5">
               <div className="space-y-3">
-                <p className="text-xs tracking-wide text-[#e2c178]">
+                <p className="text-xs tracking-wide text-[var(--bu-gold)]">
                   {UI_COPY.gallery.optionalTag[lang]}
                 </p>
-                <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#fbf7f5]">
+                <h3 className="font-display text-2xl sm:text-3xl font-medium text-[var(--bu-cream)]">
                   {lang === 'ar' ? mainItem.placeholderTitleAr : mainItem.placeholderTitleEn}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#f4c7d0]/75">
+                <p className="text-sm leading-relaxed text-[var(--bu-rose)]/80">
                   {lang === 'ar' ? mainItem.placeholderSubtitleAr : mainItem.placeholderSubtitleEn}
                 </p>
               </div>
@@ -302,7 +303,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                     value={lang === 'ar' ? mainItem.captionAr : mainItem.captionEn}
                     onChange={(e) => handleCaptionChange(mainItem.id, e.target.value)}
                     placeholder={UI_COPY.gallery.captionPlaceholder[lang]}
-                    className="w-full rounded-xl border border-[#e2c178]/20 bg-[#19050b]/70 px-4 py-3 text-sm text-[#fbf7f5] placeholder:text-[#f4c7d0]/40 focus:border-[#e2c178]/70 focus:outline-none focus:ring-2 focus:ring-[#e2c178]/20"
+                    className="w-full rounded-xl border border-[var(--bu-gold)]/20 bg-[var(--bu-canvas)]/70 px-4 py-3 text-sm text-[var(--bu-cream)] placeholder:text-[var(--bu-rose)]/40 focus:border-[var(--bu-gold)]/70 focus:outline-none"
                   />
                 </div>
 
@@ -322,7 +323,8 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRefs.current[mainItem.id]?.click()}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#e2c178] px-4 py-2 text-sm font-semibold text-[#2a0813] transition-colors hover:bg-[#f0dba8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbf7f5]"
+                    style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                    className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--bu-gold)] px-4 py-2 text-sm font-semibold text-[#2a1412] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-cream)]"
                   >
                     <Upload className="h-4 w-4" aria-hidden="true" />
                     <span>
@@ -336,7 +338,8 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveImage(mainItem.id)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#f4c7d0]/25 px-4 py-2 text-sm text-[#f4c7d0]/85 transition-colors hover:border-[#f4c7d0]/60 hover:text-[#fbf7f5] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
+                      style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                      className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--bu-rose)]/25 px-4 py-2 text-sm text-[var(--bu-rose)]/90 transition-colors hover:border-[var(--bu-rose)]/60 hover:text-[var(--bu-cream)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                       <span>{UI_COPY.gallery.removePhoto[lang]}</span>
@@ -348,7 +351,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
           </div>
         </div>
 
-        {/* 3-5 Optional Gallery Frames Grid */}
+        {/* Gallery Frames Grid */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {galleryItems.map((item, idx) => (
             <motion.div
@@ -357,9 +360,10 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e2c178]/25 bg-[#240711]/90"
+              style={{ borderRadius: 'var(--bu-radius)' }}
+              className="flex flex-col justify-between overflow-hidden border border-[var(--bu-gold)]/25 bg-[var(--bu-surface)]/90"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#19050b]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bu-canvas)]">
                 {item.imageUrl ? (
                   <motion.div
                     key={item.imageUrl}
@@ -378,7 +382,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                       type="button"
                       onClick={() => setLightboxId(item.id)}
                       aria-label={lang === 'ar' ? 'تكبير الصورة' : 'Expand photograph'}
-                      className="absolute bottom-3 end-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#e2c178]/40 bg-[#19050b]/80 text-[#fbf7f5] backdrop-blur-sm hover:border-[#e2c178] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
+                      className="absolute bottom-3 end-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--bu-gold)]/40 bg-[var(--bu-canvas)]/80 text-[var(--bu-cream)] backdrop-blur-sm hover:border-[var(--bu-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
                     >
                       <Maximize2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -390,11 +394,11 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
 
               <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                 <div className="space-y-1.5">
-                  <p className="font-display text-lg font-medium text-[#fbf7f5]">
+                  <p className="font-display text-lg font-medium text-[var(--bu-cream)]">
                     {lang === 'ar' ? item.placeholderTitleAr : item.placeholderTitleEn}
                   </p>
                   {!item.imageUrl && (
-                    <p className="text-xs text-[#f4c7d0]/70">
+                    <p className="text-xs text-[var(--bu-rose)]/75">
                       {lang === 'ar' ? item.placeholderSubtitleAr : item.placeholderSubtitleEn}
                     </p>
                   )}
@@ -407,7 +411,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                     value={lang === 'ar' ? item.captionAr : item.captionEn}
                     onChange={(e) => handleCaptionChange(item.id, e.target.value)}
                     placeholder={UI_COPY.gallery.captionPlaceholder[lang]}
-                    className="w-full rounded-lg border border-[#e2c178]/20 bg-[#19050b]/70 px-3 py-2 text-xs sm:text-sm text-[#fbf7f5] placeholder:text-[#f4c7d0]/40 focus:border-[#e2c178]/70 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--bu-gold)]/20 bg-[var(--bu-canvas)]/70 px-3 py-2 text-xs sm:text-sm text-[var(--bu-cream)] placeholder:text-[var(--bu-rose)]/40 focus:border-[var(--bu-gold)]/70 focus:outline-none"
                   />
 
                   <div className="flex items-center gap-2">
@@ -426,7 +430,8 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRefs.current[item.id]?.click()}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#e2c178]/35 bg-[#2e0a16] px-3 py-2 text-xs font-medium text-[#f0dba8] transition-colors hover:border-[#e2c178] hover:bg-[#3a0d1c] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
+                      style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-[var(--bu-gold)]/35 bg-[var(--bu-canvas)]/55 px-3 py-2 text-xs font-medium text-[var(--bu-gold)] transition-colors hover:border-[var(--bu-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
                     >
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
@@ -441,7 +446,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                         type="button"
                         onClick={() => handleRemoveImage(item.id)}
                         aria-label={UI_COPY.gallery.removePhoto[lang]}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#f4c7d0]/20 text-[#f4c7d0]/75 hover:border-[#f4c7d0]/50 hover:text-[#fbf7f5] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--bu-rose)]/20 text-[var(--bu-rose)]/75 hover:border-[var(--bu-rose)]/50 hover:text-[var(--bu-cream)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -453,13 +458,13 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
           ))}
         </div>
 
-        {/* Gallery Action Bar */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
           {items.length < MAX_GALLERY_FRAMES ? (
             <button
               type="button"
               onClick={handleAddExtraFrame}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#e2c178]/30 bg-[#240711] px-4 py-2.5 text-sm font-medium text-[#f0dba8] transition-colors hover:border-[#e2c178] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
+              style={{ borderRadius: 'var(--bu-radius-btn)' }}
+              className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--bu-gold)]/30 bg-[var(--bu-surface)] px-4 py-2.5 text-sm font-medium text-[var(--bu-gold)] transition-colors hover:border-[var(--bu-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>{UI_COPY.gallery.addFrameBtn[lang]}</span>
@@ -471,7 +476,8 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
           <button
             type="button"
             onClick={onContinueToFinale}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#e2c178] px-5 py-2.5 text-sm font-semibold text-[#2a0813] transition-colors hover:bg-[#f0dba8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbf7f5]"
+            style={{ borderRadius: 'var(--bu-radius-btn)' }}
+            className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--bu-gold)] px-5 py-2.5 text-sm font-semibold text-[#2a1412] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-cream)]"
           >
             <span>{UI_COPY.gallery.nextBtn[lang]}</span>
             <ForwardIcon className="h-4 w-4" aria-hidden="true" />
@@ -489,24 +495,24 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxId(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f0206]/92 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f0605]/92 p-4 backdrop-blur-md"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#e2c178]/30 bg-[#19050b]"
+              className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--bu-gold)]/30 bg-[var(--bu-canvas)]"
             >
-              <div className="flex items-center justify-between border-b border-[#e2c178]/15 px-5 py-3">
-                <p className="text-sm text-[#f4c7d0] truncate">
+              <div className="flex items-center justify-between border-b border-[var(--bu-gold)]/15 px-5 py-3">
+                <p className="text-sm text-[var(--bu-rose)] truncate">
                   {lang === 'ar' ? lightboxItem.captionAr : lightboxItem.captionEn}
                 </p>
                 <button
                   type="button"
                   onClick={() => setLightboxId(null)}
                   aria-label={UI_COPY.gallery.lightboxClose[lang]}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#fbf7f5] hover:bg-[#2e0a16] cursor-pointer"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--bu-cream)] hover:bg-[var(--bu-surface)] cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -528,7 +534,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                           (lightboxIndex - 1 + uploadedPhotos.length) % uploadedPhotos.length;
                         setLightboxId(uploadedPhotos[prevIdx].id);
                       }}
-                      className="absolute start-3 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#e2c178]/35 bg-[#19050b]/80 text-[#fbf7f5] hover:border-[#e2c178] cursor-pointer"
+                      className="absolute start-3 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--bu-gold)]/35 bg-[var(--bu-canvas)]/80 text-[var(--bu-cream)] hover:border-[var(--bu-gold)] cursor-pointer"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -539,7 +545,7 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                         const nextIdx = (lightboxIndex + 1) % uploadedPhotos.length;
                         setLightboxId(uploadedPhotos[nextIdx].id);
                       }}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#e2c178]/35 bg-[#19050b]/80 text-[#fbf7f5] hover:border-[#e2c178] cursor-pointer"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--bu-gold)]/35 bg-[var(--bu-canvas)]/80 text-[var(--bu-cream)] hover:border-[var(--bu-gold)] cursor-pointer"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </button>

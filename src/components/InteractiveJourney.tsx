@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, SkipForward } from 'lucide-react';
+import type { QuestionLayoutMode, TransitionSpeed } from '../shared/studioConfig';
 import { JOURNEY_QUESTIONS, Language, SecretNote, UI_COPY } from '../data/content';
 import { SecretNoteTrigger } from './SecretNoteTrigger';
 
 interface InteractiveJourneyProps {
   lang: Language;
   selectedAnswers: Record<string, string>;
+  skippedQuestions: string[];
+  questionLayout: QuestionLayoutMode;
+  transitionSpeed: TransitionSpeed;
   onSelectAnswer: (questionId: string, optionId: string) => void;
-  onContinueToLetter: () => void;
+  onSkipQuestion: (questionId: string) => void;
+  onContinueToHeartSpace: () => void;
   secretNote: SecretNote;
   isSecretDiscovered: boolean;
   isSecretOpen: boolean;
@@ -19,8 +24,12 @@ interface InteractiveJourneyProps {
 export const InteractiveJourney: React.FC<InteractiveJourneyProps> = ({
   lang,
   selectedAnswers,
+  skippedQuestions,
+  questionLayout,
+  transitionSpeed,
   onSelectAnswer,
-  onContinueToLetter,
+  onSkipQuestion,
+  onContinueToHeartSpace,
   secretNote,
   isSecretDiscovered,
   isSecretOpen,
@@ -31,35 +40,56 @@ export const InteractiveJourney: React.FC<InteractiveJourneyProps> = ({
   const currentQ = JOURNEY_QUESTIONS[activeIndex];
   const selectedOptionId = selectedAnswers[currentQ.id];
   const selectedOption = currentQ.options.find((opt) => opt.id === selectedOptionId);
+  const isSkipped = skippedQuestions.includes(currentQ.id);
 
   const isRtl = lang === 'ar';
   const ForwardIcon = isRtl ? ArrowLeft : ArrowRight;
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+  const animDuration = transitionSpeed === 'calm' ? 0.42 : transitionSpeed === 'snappy' ? 0.18 : 0.28;
+
+  const answeredCount = JOURNEY_QUESTIONS.filter((q) => Boolean(selectedAnswers[q.id])).length;
+  const progressPercent = Math.round(((activeIndex + 1) / JOURNEY_QUESTIONS.length) * 100);
 
   const handleNext = () => {
     if (activeIndex < JOURNEY_QUESTIONS.length - 1) {
       setActiveIndex((prev) => prev + 1);
     } else {
-      onContinueToLetter();
+      onContinueToHeartSpace();
     }
   };
+
+  const handleSkip = () => {
+    onSkipQuestion(currentQ.id);
+    if (activeIndex < JOURNEY_QUESTIONS.length - 1) {
+      setActiveIndex((prev) => prev + 1);
+    } else {
+      onContinueToHeartSpace();
+    }
+  };
+
+  const optionColumnsClass =
+    questionLayout === 'split-editorial'
+      ? 'grid grid-cols-1 gap-3 sm:grid-cols-2'
+      : questionLayout === 'minimal-centered'
+        ? 'mx-auto grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2'
+        : 'grid grid-cols-1 gap-3 sm:grid-cols-2';
 
   return (
     <section
       id="journey"
-      className="relative border-b border-[#e2c178]/15 py-16 sm:py-24"
+      className="relative border-b border-[var(--bu-gold)]/15 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="mb-10 sm:mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-3">
-            <p className="text-xs sm:text-sm tracking-wide text-[#e2c178]">
+        <div className="mb-8 sm:mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2.5">
+            <p className="text-xs sm:text-sm tracking-wide text-[var(--bu-gold)]">
               {UI_COPY.journey.sectionKicker[lang]}
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#fbf7f5] text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-medium text-[var(--bu-cream)] text-balance">
               {UI_COPY.journey.sectionTitle[lang]}
             </h2>
-            <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[#f4c7d0]/80">
+            <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--bu-rose)]/85">
               {UI_COPY.journey.sectionLead[lang]}
             </p>
           </div>
@@ -76,9 +106,24 @@ export const InteractiveJourney: React.FC<InteractiveJourneyProps> = ({
           </div>
         </div>
 
-        {/* Interactive Question Stepper Tabs */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#e2c178]/15 pb-4">
-          <div className="flex items-center gap-2" role="tablist" aria-label={UI_COPY.journey.sectionTitle[lang]}>
+        {/* Compact Progress Indicator & Quick Question Dots */}
+        <div className="mb-7 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--bu-rose)]/80 tabular-nums">
+            <span>
+              {`${UI_COPY.journey.stepWord[lang]} ${activeIndex + 1} / ${JOURNEY_QUESTIONS.length}`}
+            </span>
+            <span>{UI_COPY.journey.reselectHint[lang]}</span>
+          </div>
+
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bu-surface)]">
+            <div
+              className="h-full rounded-full bg-[var(--bu-gold)] transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          {/* Interactive jump dots for all 11 questions */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1" role="tablist" aria-label={UI_COPY.journey.sectionTitle[lang]}>
             {JOURNEY_QUESTIONS.map((q, idx) => {
               const isActive = idx === activeIndex;
               const isAnswered = Boolean(selectedAnswers[q.id]);
@@ -88,50 +133,58 @@ export const InteractiveJourney: React.FC<InteractiveJourneyProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  aria-label={`${UI_COPY.journey.stepWord[lang]} ${idx + 1}`}
                   onClick={() => setActiveIndex(idx)}
-                  className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178] ${
+                  className={`flex h-9 min-w-[36px] items-center justify-center rounded-lg px-2 text-xs font-medium tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)] ${
                     isActive
-                      ? 'bg-[#e2c178] text-[#2a0813]'
+                      ? 'bg-[var(--bu-gold)] text-[#2a1412]'
                       : isAnswered
-                        ? 'bg-[#2e0a16] text-[#f0dba8] border border-[#e2c178]/35 hover:border-[#e2c178]/70'
-                        : 'bg-[#240711]/70 text-[#f4c7d0]/70 border border-[#e2c178]/15 hover:text-[#fbf7f5]'
+                        ? 'border border-[var(--bu-gold)]/45 bg-[var(--bu-surface)] text-[var(--bu-gold)]'
+                        : 'border border-[var(--bu-gold)]/15 bg-[var(--bu-surface)]/45 text-[var(--bu-rose)]/70 hover:text-[var(--bu-cream)]'
                   }`}
                 >
-                  {`${UI_COPY.journey.stepWord[lang]} ${idx + 1}`}
+                  {idx + 1}
                 </button>
               );
             })}
           </div>
-
-          <span className="text-xs text-[#f4c7d0]/65 tabular-nums">
-            {`${activeIndex + 1} / ${JOURNEY_QUESTIONS.length} · ${UI_COPY.journey.reselectHint[lang]}`}
-          </span>
         </div>
 
-        {/* Question Card */}
+        {/* Single-Question Card */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${currentQ.id}-${lang}`}
-            initial={{ opacity: 0, y: 12 }}
+            key={`${currentQ.id}-${lang}-${questionLayout}`}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl border border-[#e2c178]/25 bg-[#240711]/90 p-6 sm:p-10 shadow-xl"
+            transition={{ duration: animDuration, ease: [0.16, 1, 0.3, 1] }}
+            style={{ borderRadius: 'var(--bu-radius)' }}
+            className={`border border-[var(--bu-gold)]/25 bg-[var(--bu-surface)]/92 p-6 sm:p-10 shadow-xl ${
+              questionLayout === 'minimal-centered' ? 'text-center' : ''
+            }`}
           >
             <div className="space-y-3">
-              <p className="text-xs tracking-wide text-[#e2c178]">
-                {currentQ.chapterLabel[lang]}
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-medium leading-snug text-[#fbf7f5] text-balance">
+              <div className={`flex flex-wrap items-center gap-3 ${questionLayout === 'minimal-centered' ? 'justify-center' : 'justify-between'}`}>
+                <p className="text-xs tracking-wide text-[var(--bu-gold)]">
+                  {currentQ.chapterLabel[lang]}
+                </p>
+                {isSkipped && !selectedOption && (
+                  <span className="text-xs text-[var(--bu-rose)]/70">
+                    {UI_COPY.journey.skippedTag[lang]}
+                  </span>
+                )}
+              </div>
+
+              <h3 className="font-display text-2xl sm:text-3xl lg:text-[2.1rem] font-medium leading-snug text-[var(--bu-cream)] text-balance">
                 {currentQ.question[lang]}
               </h3>
-              <p className="text-sm sm:text-base text-[#f4c7d0]/75">
+              <p className="text-sm sm:text-base text-[var(--bu-rose)]/80">
                 {currentQ.subtitle[lang]}
               </p>
             </div>
 
             {/* Answer Options */}
-            <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <div className={`mt-7 ${optionColumnsClass}`}>
               {currentQ.options.map((option) => {
                 const isSelected = selectedOptionId === option.id;
                 return (
@@ -140,10 +193,11 @@ export const InteractiveJourney: React.FC<InteractiveJourneyProps> = ({
                     type="button"
                     onClick={() => onSelectAnswer(currentQ.id, option.id)}
                     aria-pressed={isSelected}
-                    className={`flex min-h-[60px] items-center justify-between gap-3 rounded-xl border px-5 py-4 text-start transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178] ${
+                    style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                    className={`flex min-h-[58px] items-center justify-between gap-3 border px-5 py-3.5 text-start transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)] ${
                       isSelected
-                        ? 'border-[#e2c178] bg-[#3a0d1c] text-[#fbf7f5] shadow-md'
-                        : 'border-[#e2c178]/20 bg-[#2e0a16]/55 text-[#fbf7f5]/85 hover:border-[#e2c178]/50 hover:bg-[#2e0a16]'
+                        ? 'border-[var(--bu-gold)] bg-[var(--bu-canvas)]/90 text-[var(--bu-cream)] shadow-md'
+                        : 'border-[var(--bu-gold)]/20 bg-[var(--bu-canvas)]/45 text-[var(--bu-cream)]/90 hover:border-[var(--bu-gold)]/55 hover:bg-[var(--bu-canvas)]/70'
                     }`}
                   >
                     <span className="text-sm sm:text-base font-medium leading-snug">
@@ -152,8 +206,8 @@ export const InteractiveJourney: React.FC<InteractiveJourneyProps> = ({
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         isSelected
-                          ? 'border-[#e2c178] bg-[#e2c178] text-[#2a0813]'
-                          : 'border-[#e2c178]/30 text-transparent'
+                          ? 'border-[var(--bu-gold)] bg-[var(--bu-gold)] text-[#2a1412]'
+                          : 'border-[var(--bu-gold)]/30 text-transparent'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -163,51 +217,72 @@ export const InteractiveJourney: React.FC<InteractiveJourneyProps> = ({
               })}
             </div>
 
-            {/* Thoughtful, Respectful Response Reveal */}
+            {/* Warm, Respectful Response Box */}
             <AnimatePresence mode="wait">
               {selectedOption && (
                 <motion.div
                   key={selectedOption.id}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-8 rounded-xl border border-[#f4c7d0]/25 bg-[#19050b]/75 p-5 sm:p-7"
+                  transition={{ duration: animDuration, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                  className="mt-7 border border-[var(--bu-rose)]/25 bg-[var(--bu-canvas)]/70 p-5 sm:p-6 text-start"
                 >
-                  <p className="mb-2 text-xs tracking-wide text-[#e2c178]">
+                  <p className="mb-1.5 text-xs tracking-wide text-[var(--bu-amber)]">
                     {selectedOption.toneNote[lang]}
                   </p>
-                  <p className="font-display text-xl sm:text-2xl leading-relaxed text-[#fbf7f5]">
+                  <p className="font-display text-xl sm:text-2xl leading-relaxed text-[var(--bu-cream)]">
                     {selectedOption.response[lang]}
                   </p>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* Step Navigation Footer */}
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#e2c178]/15 pt-6">
-              <button
-                type="button"
-                disabled={activeIndex === 0}
-                onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#e2c178]/25 px-4 py-2 text-sm text-[#f4c7d0]/85 transition-colors hover:border-[#e2c178]/60 hover:text-[#fbf7f5] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
-              >
-                <BackIcon className="h-4 w-4" aria-hidden="true" />
-                <span>{UI_COPY.journey.prevBtn[lang]}</span>
-              </button>
+            {/* Navigation + Skip Row */}
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--bu-gold)]/15 pt-6">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={activeIndex === 0}
+                  onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
+                  style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--bu-gold)]/25 px-4 py-2 text-sm text-[var(--bu-rose)] transition-colors hover:border-[var(--bu-gold)]/60 hover:text-[var(--bu-cream)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
+                >
+                  <BackIcon className="h-4 w-4" aria-hidden="true" />
+                  <span>{UI_COPY.journey.prevBtn[lang]}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleNext}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#e2c178] px-5 py-2.5 text-sm font-semibold text-[#2a0813] transition-colors hover:bg-[#f0dba8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbf7f5]"
-              >
-                <span>
-                  {activeIndex < JOURNEY_QUESTIONS.length - 1
-                    ? UI_COPY.journey.continueBtn[lang]
-                    : UI_COPY.journey.toLetterBtn[lang]}
+                <button
+                  type="button"
+                  onClick={handleSkip}
+                  style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--bu-rose)]/20 px-4 py-2 text-xs sm:text-sm text-[var(--bu-rose)]/85 transition-colors hover:border-[var(--bu-rose)]/50 hover:text-[var(--bu-cream)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
+                >
+                  <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{UI_COPY.journey.skipBtn[lang]}</span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <span className="hidden sm:inline text-xs text-[var(--bu-rose)]/65 tabular-nums">
+                  {answeredCount} / {JOURNEY_QUESTIONS.length}
                 </span>
-                <ForwardIcon className="h-4 w-4" aria-hidden="true" />
-              </button>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  style={{ borderRadius: 'var(--bu-radius-btn)' }}
+                  className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--bu-gold)] px-5 py-2.5 text-sm font-semibold text-[#2a1412] transition-all hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-cream)]"
+                >
+                  <span>
+                    {activeIndex < JOURNEY_QUESTIONS.length - 1
+                      ? UI_COPY.journey.continueBtn[lang]
+                      : UI_COPY.journey.toHeartBtn[lang]}
+                  </span>
+                  <ForwardIcon className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>

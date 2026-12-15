@@ -1,16 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-burgundy: #19050b;
-  --bg-burgundy-deep: #240711;
-  --surface-velvet: #2e0a16;
-  --surface-velvet-elevated: #3a0d1c;
-  --blush: #f4c7d0;
-  --blush-muted: #d8a7b3;
-  --champagne: #e2c178;
-  --champagne-soft: #f0dba8;
-  --ivory: #fbf7f5;
-  --ink-burgundy: #2a0813;
+  --bu-canvas: #1e1110;
+  --bu-surface: #2c1917;
+  --bu-gold: #dfc07c;
+  --bu-amber: #d98a4e;
+  --bu-rose: #d8a1a8;
+  --bu-cream: #faf3ea;
+  --bu-ink: #2a1412;
+  --bu-radius: 1rem;
+  --bu-radius-btn: 0.75rem;
   --font-display: 'Cormorant Garamond', 'Amiri', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
 }
@@ -18,8 +17,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg-burgundy);
-    color: var(--ivory);
+    background-color: var(--bu-canvas);
+    color: var(--bu-cream);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -34,14 +33,14 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle at 50% 0%, #320917 0%, #19050b 65%, #120307 100%);
-    color: var(--ivory);
+    background-color: var(--bu-canvas);
+    color: var(--bu-cream);
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: rgba(226, 193, 120, 0.28);
-    color: #fbf7f5;
+    background-color: rgba(223, 192, 124, 0.28);
+    color: #faf3ea;
   }
 }
 
@@ -57,29 +56,42 @@
   text-wrap: balance;
 }
 
-/* Subtle archival film-grain atmosphere */
 .ambient-grain {
-  background-image: radial-gradient(rgba(244, 199, 208, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(250, 243, 234, 0.035) 1px, transparent 0);
+  background-size: 26px 26px;
 }
 
-/* Champagne glow pulse for the envelope seal (honoring reduced-motion) */
-@keyframes sealGlow {
+@keyframes candleFlicker {
   0%, 100% {
-    box-shadow: 0 0 24px rgba(226, 193, 120, 0.22), 0 0 56px rgba(244, 199, 208, 0.08);
+    opacity: 0.42;
+    transform: scale(1);
   }
   50% {
-    box-shadow: 0 0 36px rgba(226, 193, 120, 0.42), 0 0 80px rgba(244, 199, 208, 0.16);
+    opacity: 0.62;
+    transform: scale(1.04);
+  }
+}
+
+.animate-hearth-glow {
+  animation: candleFlicker 6s ease-in-out infinite;
+}
+
+@keyframes sealGlow {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(217, 138, 78, 0.2), 0 0 54px rgba(223, 192, 124, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 36px rgba(217, 138, 78, 0.36), 0 0 72px rgba(223, 192, 124, 0.16);
   }
 }
 
 .animate-seal-glow {
-  animation: sealGlow 4s ease-in-out infinite;
+  animation: sealGlow 4.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-hearth-glow,
   .animate-seal-glow {
     animation: none;
-    box-shadow: 0 0 24px rgba(226, 193, 120, 0.25);
   }
 }

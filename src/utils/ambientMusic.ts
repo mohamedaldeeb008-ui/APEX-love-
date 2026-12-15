@@ -1,3 +1,5 @@
+import type { MusicMood } from '../shared/studioConfig';
+
 // Pure Web Audio API romantic ambient piano/pad soundscape.
 // Activated strictly on explicit user interaction (never autoplays).
 
@@ -7,6 +9,8 @@ class AmbientRomanceAudio {
   private loopTimer: number | null = null;
   private playing = false;
   private step = 0;
+  private mood: MusicMood = 'warm-piano';
+  private volume = 0.24;
 
   // Warm Fmaj9 -> Dm9 -> Bbmaj7 -> C6/9 arpeggiated voicings (Hz)
   private readonly progressions: number[][] = [
@@ -18,6 +22,18 @@ class AmbientRomanceAudio {
 
   public isPlaying(): boolean {
     return this.playing;
+  }
+
+  public configure(options: { mood?: MusicMood; volume?: number }): void {
+    if (options.mood) {
+      this.mood = options.mood;
+    }
+    if (typeof options.volume === 'number') {
+      this.volume = Math.max(0.05, Math.min(0.6, options.volume));
+      if (this.playing && this.ctx && this.masterGain) {
+        this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.4);
+      }
+    }
   }
 
   public async toggle(): Promise<boolean> {
@@ -32,7 +48,9 @@ class AmbientRomanceAudio {
   public async start(): Promise<void> {
     if (this.playing) return;
 
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
 
     if (!this.ctx) {
@@ -51,7 +69,7 @@ class AmbientRomanceAudio {
 
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
-      this.masterGain.gain.setTargetAtTime(0.24, this.ctx.currentTime, 0.8);
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.8);
     }
 
     this.scheduleChordCycle();
@@ -78,17 +96,30 @@ class AmbientRomanceAudio {
 
     const chord = this.progressions[this.step % this.progressions.length];
     this.step += 1;
-
     const now = this.ctx.currentTime;
 
-    // Gentle warm pad undercurrent on root + fifth
+    if (this.mood === 'winter-pad') {
+      this.playWarmPad(chord[0], now, 4.3, 0.11);
+      this.playWarmPad(chord[1], now + 0.25, 4.0, 0.06);
+      this.playWarmPad(chord[3], now + 0.5, 3.8, 0.045);
+      return;
+    }
+
+    if (this.mood === 'music-box') {
+      this.playWarmPad(chord[0], now, 4.0, 0.05);
+      chord.forEach((freq, idx) => {
+        const noteTime = now + idx * 0.48;
+        this.playFeltNote(freq * 4, noteTime, 1.8, 0.055, 1900);
+      });
+      return;
+    }
+
+    // Default: warm-piano
     this.playWarmPad(chord[0], now, 4.1, 0.085);
     this.playWarmPad(chord[2], now + 0.15, 3.9, 0.05);
-
-    // Delicate felt-piano arpeggio notes
     chord.forEach((freq, idx) => {
       const noteTime = now + idx * 0.58;
-      this.playFeltNote(freq * 2, noteTime, 2.6, 0.075);
+      this.playFeltNote(freq * 2, noteTime, 2.6, 0.075, 1150);
     });
   }
 
@@ -116,7 +147,13 @@ class AmbientRomanceAudio {
     osc.stop(startTime + duration + 0.05);
   }
 
-  private playFeltNote(freq: number, startTime: number, duration: number, peakGain: number): void {
+  private playFeltNote(
+    freq: number,
+    startTime: number,
+    duration: number,
+    peakGain: number,
+    cutoff: number
+  ): void {
     if (!this.ctx || !this.masterGain) return;
     const osc = this.ctx.createOscillator();
     const overtone = this.ctx.createOscillator();
@@ -130,8 +167,8 @@ class AmbientRomanceAudio {
     overtone.frequency.setValueAtTime(freq * 2, startTime);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1150, startTime);
-    filter.frequency.exponentialRampToValueAtTime(380, startTime + duration);
+    filter.frequency.setValueAtTime(cutoff, startTime);
+    filter.frequency.exponentialRampToValueAtTime(360, startTime + duration);
 
     const overtoneGain = this.ctx.createGain();
     overtoneGain.gain.setValueAtTime(0.18, startTime);

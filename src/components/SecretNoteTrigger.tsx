@@ -17,8 +17,8 @@ const SecretIconSvg: React.FC<{ kind: SecretNote['iconKind']; discovered: boolea
   kind,
   discovered,
 }) => {
-  const strokeColor = discovered ? '#e2c178' : 'rgba(226, 193, 120, 0.55)';
-  const fillColor = discovered ? 'rgba(226, 193, 120, 0.16)' : 'transparent';
+  const strokeColor = discovered ? 'var(--bu-gold)' : 'rgba(223, 192, 124, 0.6)';
+  const fillColor = discovered ? 'rgba(223, 192, 124, 0.16)' : 'transparent';
 
   switch (kind) {
     case 'seal':
@@ -111,10 +111,10 @@ export const SecretNoteTrigger: React.FC<SecretNoteTriggerProps> = ({
         onClick={() => onOpen(note.id)}
         aria-label={note.label[lang]}
         title={note.label[lang]}
-        className={`group inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178] ${
+        className={`group inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)] ${
           isDiscovered
-            ? 'border-[#e2c178]/50 bg-[#2e0a16]/80 hover:border-[#e2c178] hover:bg-[#3a0d1c]'
-            : 'border-[#e2c178]/20 bg-[#240711]/55 hover:border-[#e2c178]/65 hover:bg-[#2e0a16]/85'
+            ? 'border-[var(--bu-gold)]/55 bg-[var(--bu-surface)]/90 hover:border-[var(--bu-gold)]'
+            : 'border-[var(--bu-gold)]/22 bg-[var(--bu-surface)]/50 hover:border-[var(--bu-gold)]/65'
         } ${className}`}
       >
         <span className="transition-transform duration-200 group-hover:scale-110">
@@ -133,7 +133,7 @@ export const SecretNoteTrigger: React.FC<SecretNoteTriggerProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#120307]/80 px-4 py-6 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#120908]/80 px-4 py-6 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.97 }}
@@ -141,16 +141,17 @@ export const SecretNoteTrigger: React.FC<SecretNoteTriggerProps> = ({
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg rounded-2xl border border-[#e2c178]/35 bg-gradient-to-b from-[#2e0a16] to-[#1e060e] p-6 sm:p-8 shadow-2xl"
+              style={{ borderRadius: 'var(--bu-radius)' }}
+              className="relative w-full max-w-lg border border-[var(--bu-gold)]/35 bg-[var(--bu-surface)] p-6 sm:p-8 shadow-2xl"
             >
-              <div className="flex items-start justify-between gap-4 border-b border-[#e2c178]/15 pb-4">
+              <div className="flex items-start justify-between gap-4 border-b border-[var(--bu-gold)]/15 pb-4">
                 <div className="space-y-1">
-                  <p className="text-xs tracking-wide text-[#e2c178]">
+                  <p className="text-xs tracking-wide text-[var(--bu-gold)]">
                     {UI_COPY.secretNotes.forKamee[lang]}
                   </p>
                   <h3
                     id={`secret-title-${note.id}`}
-                    className="font-display text-2xl sm:text-3xl font-medium text-[#fbf7f5] text-balance"
+                    className="font-display text-2xl sm:text-3xl font-medium text-[var(--bu-cream)] text-balance"
                   >
                     {note.title[lang]}
                   </h3>
@@ -159,24 +160,24 @@ export const SecretNoteTrigger: React.FC<SecretNoteTriggerProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label={UI_COPY.secretNotes.close[lang]}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#e2c178]/20 text-[#f4c7d0]/80 hover:border-[#e2c178]/50 hover:text-[#fbf7f5] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--bu-gold)]/20 text-[var(--bu-rose)]/85 hover:border-[var(--bu-gold)]/50 hover:text-[var(--bu-cream)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="py-6">
-                <p className="font-display text-xl sm:text-2xl leading-relaxed text-[#fbf7f5]/95">
+                <p className="font-display text-xl sm:text-2xl leading-relaxed text-[var(--bu-cream)]">
                   {note.message[lang]}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#e2c178]/15 pt-4 text-xs text-[#f4c7d0]/70">
+              <div className="flex items-center justify-between border-t border-[var(--bu-gold)]/15 pt-4 text-xs text-[var(--bu-rose)]/75">
                 <span>{note.whisper[lang]}</span>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] px-4 py-2 text-xs font-medium text-[#e2c178] hover:text-[#fbf7f5] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178] rounded-md"
+                  className="min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--bu-gold)] hover:text-[var(--bu-cream)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)] rounded-md"
                 >
                   {UI_COPY.secretNotes.close[lang]}
                 </button>

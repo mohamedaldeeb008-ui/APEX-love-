@@ -1,21 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'motion/react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX, Sparkles } from 'lucide-react';
+import {
+  DEFAULT_STUDIO_CONFIG,
+  sanitizeStudioConfig,
+  type StudioConfig,
+} from './shared/studioConfig';
 import { Language, SECRET_NOTES, UI_COPY } from './data/content';
 import { ambientAudio } from './utils/ambientMusic';
+import { CozyWinterBackdrop } from './components/CozyWinterBackdrop';
 import { TopNav } from './components/TopNav';
 import { OpeningExperience } from './components/OpeningExperience';
-import { InteractiveJourney } from './components/InteractiveJourney';
 import { PersonalLetter } from './components/PersonalLetter';
+import { InteractiveJourney } from './components/InteractiveJourney';
+import { HeartSpace } from './components/HeartSpace';
 import { PhotoGallery } from './components/PhotoGallery';
 import { FinalScene } from './components/FinalScene';
+import { OwnerSpaceModal } from './components/OwnerSpaceModal';
 
 const STORAGE_KEY_SECRETS = 'apex_love_kamee_secrets_v1';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('ar');
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [effectsPausedByUser, setEffectsPausedByUser] = useState(false);
+
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [skippedQuestions, setSkippedQuestions] = useState<string[]>([]);
+  const [heartNote, setHeartNote] = useState('');
+
   const [openSecretId, setOpenSecretId] = useState<string | null>(null);
   const [discoveredSecrets, setDiscoveredSecrets] = useState<string[]>(() => {
     try {
@@ -30,6 +43,35 @@ export default function App() {
     return [];
   });
 
+  const [publishedConfig, setPublishedConfig] = useState<StudioConfig>(DEFAULT_STUDIO_CONFIG);
+  const [previewConfig, setPreviewConfig] = useState<StudioConfig | null>(null);
+  const [ownerModalOpen, setOwnerModalOpen] = useState(false);
+
+  const activeConfig = previewConfig ?? publishedConfig;
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/studio/published')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { config?: StudioConfig } | null) => {
+        if (active && data?.config) {
+          setPublishedConfig(sanitizeStudioConfig(data.config));
+        }
+      })
+      .catch(() => {
+        // fallback cleanly to DEFAULT_STUDIO_CONFIG
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (window.location.hash === '#owner' || window.location.search.includes('owner=1')) {
+      setOwnerModalOpen(true);
+    }
+  }, []);
+
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -42,6 +84,56 @@ export default function App() {
       // ignore storage errors
     }
   }, [discoveredSecrets]);
+
+  useEffect(() => {
+    ambientAudio.configure({
+      mood: activeConfig.music.mood,
+      volume: activeConfig.music.defaultVolume,
+    });
+  }, [activeConfig.music.mood, activeConfig.music.defaultVolume]);
+
+  const themeVars = useMemo<CSSProperties>(() => {
+    const fontDisplay =
+      activeConfig.fontMood === 'handwritten-warm'
+        ? "'Caveat', 'Amiri', Georgia, serif"
+        : activeConfig.fontMood === 'modern-soft'
+          ? "'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif"
+          : "'Cormorant Garamond', 'Amiri', Georgia, serif";
+
+    const fontSans =
+      activeConfig.fontMood === 'handwritten-warm'
+        ? "'Plus Jakarta Sans', 'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif"
+        : "'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif";
+
+    const radiusCard =
+      activeConfig.shapeStyle === 'editorial-sharp'
+        ? '0.35rem'
+        : activeConfig.shapeStyle === 'pill-warm'
+          ? '1.5rem'
+          : '1rem';
+
+    const radiusBtn =
+      activeConfig.shapeStyle === 'editorial-sharp'
+        ? '0.25rem'
+        : activeConfig.shapeStyle === 'pill-warm'
+          ? '9999px'
+          : '0.75rem';
+
+    return {
+      ['--bu-canvas' as string]: activeConfig.colors.canvasBg,
+      ['--bu-surface' as string]: activeConfig.colors.surfaceBg,
+      ['--bu-gold' as string]: activeConfig.colors.accentGold,
+      ['--bu-amber' as string]: activeConfig.colors.accentAmber,
+      ['--bu-rose' as string]: activeConfig.colors.accentRose,
+      ['--bu-cream' as string]: activeConfig.colors.textPrimary,
+      ['--bu-radius' as string]: radiusCard,
+      ['--bu-radius-btn' as string]: radiusBtn,
+      ['--font-display' as string]: fontDisplay,
+      ['--font-sans' as string]: fontSans,
+      backgroundColor: activeConfig.colors.canvasBg,
+      color: activeConfig.colors.textPrimary,
+    };
+  }, [activeConfig]);
 
   const handleToggleLang = () => {
     setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
@@ -57,6 +149,11 @@ export default function App() {
       ...prev,
       [questionId]: optionId,
     }));
+    setSkippedQuestions((prev) => prev.filter((id) => id !== questionId));
+  };
+
+  const handleSkipQuestion = (questionId: string) => {
+    setSkippedQuestions((prev) => (prev.includes(questionId) ? prev : [...prev, questionId]));
   };
 
   const handleOpenSecret = (noteId: string) => {
@@ -76,8 +173,8 @@ export default function App() {
   };
 
   const openingSecret = getSecret('opening');
-  const journeySecret = getSecret('journey');
   const letterSecret = getSecret('letter');
+  const journeySecret = getSecret('journey');
   const gallerySecret = getSecret('gallery');
   const finaleSecret = getSecret('finale');
 
@@ -85,87 +182,145 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div
         dir={lang === 'ar' ? 'rtl' : 'ltr'}
-        className="min-h-screen bg-[#19050b] text-[#fbf7f5] ambient-grain selection:bg-[#e2c178]/30"
+        style={themeVars}
+        className="relative min-h-screen ambient-grain transition-colors duration-300"
       >
-        <TopNav
-          lang={lang}
-          onToggleLang={handleToggleLang}
-          onNavigate={scrollToSection}
+        <CozyWinterBackdrop
+          scene={activeConfig.backgroundScene}
+          particlesEnabled={activeConfig.effects.particlesEnabled}
+          fireplaceGlowEnabled={activeConfig.effects.fireplaceGlowEnabled}
+          starsEnabled={activeConfig.effects.starsEnabled}
+          effectsPausedByUser={effectsPausedByUser}
         />
 
-        <main>
-          <OpeningExperience
+        <div className="relative z-10">
+          <TopNav
             lang={lang}
-            isMusicPlaying={isMusicPlaying}
-            onToggleMusic={handleToggleMusic}
-            onDiscoverSurprise={() => scrollToSection('journey')}
-            secretNote={openingSecret}
-            isSecretDiscovered={discoveredSecrets.includes(openingSecret.id)}
-            isSecretOpen={openSecretId === openingSecret.id}
-            onOpenSecret={handleOpenSecret}
-            onCloseSecret={() => setOpenSecretId(null)}
+            onToggleLang={handleToggleLang}
+            onNavigate={scrollToSection}
           />
 
-          <InteractiveJourney
-            lang={lang}
-            selectedAnswers={selectedAnswers}
-            onSelectAnswer={handleSelectAnswer}
-            onContinueToLetter={() => scrollToSection('letter')}
-            secretNote={journeySecret}
-            isSecretDiscovered={discoveredSecrets.includes(journeySecret.id)}
-            isSecretOpen={openSecretId === journeySecret.id}
-            onOpenSecret={handleOpenSecret}
-            onCloseSecret={() => setOpenSecretId(null)}
-          />
+          <main>
+            <OpeningExperience
+              lang={lang}
+              isMusicPlaying={isMusicPlaying}
+              onToggleMusic={handleToggleMusic}
+              onBegin={() => scrollToSection('letter')}
+              heroVisual={activeConfig.heroVisual}
+              customHeroUrl={activeConfig.customHeroUrl}
+              transitionSpeed={activeConfig.transitionSpeed}
+              secretNote={openingSecret}
+              isSecretDiscovered={discoveredSecrets.includes(openingSecret.id)}
+              isSecretOpen={openSecretId === openingSecret.id}
+              onOpenSecret={handleOpenSecret}
+              onCloseSecret={() => setOpenSecretId(null)}
+            />
 
-          <PersonalLetter
-            lang={lang}
-            onContinueToGallery={() => scrollToSection('gallery')}
-            secretNote={letterSecret}
-            isSecretDiscovered={discoveredSecrets.includes(letterSecret.id)}
-            isSecretOpen={openSecretId === letterSecret.id}
-            onOpenSecret={handleOpenSecret}
-            onCloseSecret={() => setOpenSecretId(null)}
-          />
+            <PersonalLetter
+              lang={lang}
+              transitionSpeed={activeConfig.transitionSpeed}
+              onContinueToQuestions={() => scrollToSection('journey')}
+              secretNote={letterSecret}
+              isSecretDiscovered={discoveredSecrets.includes(letterSecret.id)}
+              isSecretOpen={openSecretId === letterSecret.id}
+              onOpenSecret={handleOpenSecret}
+              onCloseSecret={() => setOpenSecretId(null)}
+            />
 
-          <PhotoGallery
-            lang={lang}
-            onContinueToFinale={() => scrollToSection('finale')}
-            secretNote={gallerySecret}
-            isSecretDiscovered={discoveredSecrets.includes(gallerySecret.id)}
-            isSecretOpen={openSecretId === gallerySecret.id}
-            onOpenSecret={handleOpenSecret}
-            onCloseSecret={() => setOpenSecretId(null)}
-          />
+            <InteractiveJourney
+              lang={lang}
+              selectedAnswers={selectedAnswers}
+              skippedQuestions={skippedQuestions}
+              questionLayout={activeConfig.questionLayout}
+              transitionSpeed={activeConfig.transitionSpeed}
+              onSelectAnswer={handleSelectAnswer}
+              onSkipQuestion={handleSkipQuestion}
+              onContinueToHeartSpace={() => scrollToSection('heart-space')}
+              secretNote={journeySecret}
+              isSecretDiscovered={discoveredSecrets.includes(journeySecret.id)}
+              isSecretOpen={openSecretId === journeySecret.id}
+              onOpenSecret={handleOpenSecret}
+              onCloseSecret={() => setOpenSecretId(null)}
+            />
 
-          <FinalScene
-            lang={lang}
-            selectedAnswers={selectedAnswers}
-            discoveredSecrets={discoveredSecrets}
-            secretNote={finaleSecret}
-            isSecretOpen={openSecretId === finaleSecret.id}
-            onOpenSecret={handleOpenSecret}
-            onCloseSecret={() => setOpenSecretId(null)}
-            onScrollToSection={scrollToSection}
-          />
-        </main>
+            <HeartSpace
+              lang={lang}
+              heartNote={heartNote}
+              onChangeHeartNote={setHeartNote}
+              onContinue={() => scrollToSection('gallery')}
+            />
 
-        {/* Compact floating audio toggle (strictly <= 44px height to preserve mobile sticky cap) */}
-        <button
-          type="button"
-          onClick={handleToggleMusic}
-          aria-label={
-            isMusicPlaying ? UI_COPY.music.ariaPause[lang] : UI_COPY.music.ariaPlay[lang]
-          }
-          title={isMusicPlaying ? UI_COPY.music.pause[lang] : UI_COPY.music.play[lang]}
-          className="fixed bottom-4 end-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-[#e2c178]/45 bg-[#2e0a16]/90 text-[#e2c178] shadow-xl backdrop-blur-md transition-colors hover:border-[#e2c178] hover:bg-[#3a0d1c] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c178]"
-        >
-          {isMusicPlaying ? (
-            <Volume2 className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <VolumeX className="h-4 w-4 text-[#f4c7d0]/75" aria-hidden="true" />
-          )}
-        </button>
+            <PhotoGallery
+              lang={lang}
+              onContinueToFinale={() => scrollToSection('finale')}
+              secretNote={gallerySecret}
+              isSecretDiscovered={discoveredSecrets.includes(gallerySecret.id)}
+              isSecretOpen={openSecretId === gallerySecret.id}
+              onOpenSecret={handleOpenSecret}
+              onCloseSecret={() => setOpenSecretId(null)}
+            />
+
+            <FinalScene
+              lang={lang}
+              selectedAnswers={selectedAnswers}
+              skippedQuestions={skippedQuestions}
+              heartNote={heartNote}
+              discoveredSecrets={discoveredSecrets}
+              secretNote={finaleSecret}
+              isSecretOpen={openSecretId === finaleSecret.id}
+              onOpenSecret={handleOpenSecret}
+              onCloseSecret={() => setOpenSecretId(null)}
+              onScrollToSection={scrollToSection}
+              onOpenOwnerSpace={() => setOwnerModalOpen(true)}
+            />
+          </main>
+        </div>
+
+        {/* Compact floating bottom-end media & visual effects controls (44px high, <15% mobile sticky cap) */}
+        <div className="fixed bottom-4 end-4 z-30 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setEffectsPausedByUser((p) => !p)}
+            aria-label={
+              effectsPausedByUser ? UI_COPY.effects.resume[lang] : UI_COPY.effects.pause[lang]
+            }
+            title={
+              effectsPausedByUser ? UI_COPY.effects.resume[lang] : UI_COPY.effects.pause[lang]
+            }
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--bu-gold)]/40 bg-[var(--bu-surface)]/90 text-[var(--bu-gold)] shadow-xl backdrop-blur-md transition-colors hover:border-[var(--bu-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
+          >
+            <Sparkles
+              className={`h-4 w-4 ${effectsPausedByUser ? 'opacity-40' : 'opacity-100'}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleMusic}
+            aria-label={
+              isMusicPlaying ? UI_COPY.music.ariaPause[lang] : UI_COPY.music.ariaPlay[lang]
+            }
+            title={isMusicPlaying ? UI_COPY.music.pause[lang] : UI_COPY.music.play[lang]}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--bu-gold)]/45 bg-[var(--bu-surface)]/90 text-[var(--bu-gold)] shadow-xl backdrop-blur-md transition-colors hover:border-[var(--bu-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bu-gold)]"
+          >
+            {isMusicPlaying ? (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-[var(--bu-rose)]/75" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        <OwnerSpaceModal
+          isOpen={ownerModalOpen}
+          lang={lang}
+          publishedConfig={publishedConfig}
+          previewConfig={previewConfig}
+          onChangePreviewConfig={setPreviewConfig}
+          onPublishedUpdate={setPublishedConfig}
+          onClose={() => setOwnerModalOpen(false)}
+        />
       </div>
     </MotionConfig>
   );
