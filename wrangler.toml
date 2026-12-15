@@ -1,0 +1,11 @@
+name = "between-us-kamee"
+compatibility_date = "2026-01-15"
+pages_build_output_dir = "dist"
+
+# After creating your D1 database (`npx wrangler d1 create between-us-db`),
+# replace the placeholder database_id below OR configure the `DB` binding
+# directly in Cloudflare Pages Dashboard -> Settings -> Functions -> D1 database bindings.
+[[d1_databases]]
+binding = "DB"
+database_name = "between-us-db"
+database_id = "00000000-0000-0000-0000-000000000000"

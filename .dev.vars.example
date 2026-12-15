@@ -1,0 +1,11 @@
+# Local Wrangler Pages dev secrets (copy to .dev.vars; never commit .dev.vars to GitHub)
+# Generate SESSION_SECRET with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=
+OWNER_PASSCODE=
+OWNER_RECIPIENT_EMAIL=
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+
+# Optional Supabase backup (email delivery & D1 work even if left empty)
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=

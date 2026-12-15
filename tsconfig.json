@@ -24,5 +24,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist", "backup_v1"]
+  "exclude": ["dist", "backup_v1", "backup_pre_cloudflare", "functions"]
 }
