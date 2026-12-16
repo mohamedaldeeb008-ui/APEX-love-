@@ -4,7 +4,7 @@ import {
   QUESTION_CATALOG,
   RECIPIENT_NAME,
 } from '../shared/experienceMeta';
-import type { Language } from '../data/content';
+import type { Language } from '../shared/betweenUsContent';
 
 export interface StructuredQuestionAnswer {
   questionId: string;

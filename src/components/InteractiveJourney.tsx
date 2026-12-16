@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, SkipForward } from 'lucide-react';
 import type { QuestionLayoutMode, TransitionSpeed } from '../shared/studioConfig';
-import { JOURNEY_QUESTIONS, Language, SecretNote, UI_COPY } from '../data/content';
+import { JOURNEY_QUESTIONS, Language, SecretNote, UI_COPY } from '../shared/betweenUsContent';
 import { SecretNoteTrigger } from './SecretNoteTrigger';
 
 interface InteractiveJourneyProps {

@@ -10,7 +10,7 @@ import {
   Heart,
   RefreshCw,
 } from 'lucide-react';
-import { JOURNEY_QUESTIONS, Language, SECRET_NOTES, SecretNote, UI_COPY } from '../data/content';
+import { JOURNEY_QUESTIONS, Language, SECRET_NOTES, SecretNote, UI_COPY } from '../shared/betweenUsContent';
 import { submitConsentedAnswers } from '../utils/emailDelivery';
 import { SecretNoteTrigger } from './SecretNoteTrigger';
 

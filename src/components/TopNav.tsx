@@ -1,5 +1,5 @@
 import React from 'react';
-import { Language, UI_COPY } from '../data/content';
+import { Language, UI_COPY } from '../shared/betweenUsContent';
 
 interface TopNavProps {
   lang: Language;

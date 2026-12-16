@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { DEFAULT_STUDIO_CONFIG } from './shared/studioConfig';
-import { Language, SECRET_NOTES, UI_COPY } from './data/content';
+import { Language, SECRET_NOTES, UI_COPY } from './shared/betweenUsContent';
 import { ambientAudio } from './utils/ambientMusic';
 import { CozyWinterBackdrop } from './components/CozyWinterBackdrop';
 import { TopNav } from './components/TopNav';

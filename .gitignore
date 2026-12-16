@@ -6,7 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
-data/
 backup_v1/
 backup_pre_cloudflare/
 .wrangler/

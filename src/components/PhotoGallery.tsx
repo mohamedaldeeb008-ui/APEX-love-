@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Upload, Trash2, Plus, Maximize2, X, ChevronLeft, ChevronRight, ArrowLeft, ArrowRight } from 'lucide-react';
-import { INITIAL_GALLERY_SLOTS, Language, SecretNote, UI_COPY } from '../data/content';
+import { INITIAL_GALLERY_SLOTS, Language, SecretNote, UI_COPY } from '../shared/betweenUsContent';
 import { SecretNoteTrigger } from './SecretNoteTrigger';
 
 interface PhotoItem {

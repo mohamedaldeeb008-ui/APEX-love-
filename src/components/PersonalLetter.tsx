@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Pencil, Check, RotateCcw, X, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import type { TransitionSpeed } from '../shared/studioConfig';
-import { Language, SecretNote, SITE_ASSETS, UI_COPY } from '../data/content';
+import { Language, SecretNote, SITE_ASSETS, UI_COPY } from '../shared/betweenUsContent';
 import { SecretNoteTrigger } from './SecretNoteTrigger';
 
 interface PersonalLetterProps {

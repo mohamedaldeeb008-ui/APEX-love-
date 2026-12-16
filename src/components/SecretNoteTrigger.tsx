@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
-import { Language, SecretNote, UI_COPY } from '../data/content';
+import { Language, SecretNote, UI_COPY } from '../shared/betweenUsContent';
 
 interface SecretNoteTriggerProps {
   note: SecretNote;

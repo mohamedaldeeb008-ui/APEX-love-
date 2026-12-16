@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Feather } from 'lucide-react';
-import { Language, UI_COPY } from '../data/content';
+import { Language, UI_COPY } from '../shared/betweenUsContent';
 
 interface HeartSpaceProps {
   lang: Language;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Volume2, VolumeX, Coffee } from 'lucide-react';
 import type { HeroVisualMode, TransitionSpeed } from '../shared/studioConfig';
-import { Language, SecretNote, SITE_ASSETS, UI_COPY } from '../data/content';
+import { Language, SecretNote, SITE_ASSETS, UI_COPY } from '../shared/betweenUsContent';
 import { SecretNoteTrigger } from './SecretNoteTrigger';
 
 interface OpeningExperienceProps {
