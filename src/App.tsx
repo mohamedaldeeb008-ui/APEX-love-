@@ -12,10 +12,23 @@ import { InteractiveJourney } from './components/InteractiveJourney';
 import { HeartSpace } from './components/HeartSpace';
 import { PhotoGallery } from './components/PhotoGallery';
 import { FinalScene } from './components/FinalScene';
+import { GiftWelcomeScreen } from './components/GiftWelcomeScreen';
 
 const STORAGE_KEY_SECRETS = 'apex_love_kamee_secrets_v1';
 
 export default function App() {
+  const [stage, setStage] = useState<'gift' | 'experience'>(() => {
+    try {
+      if (window.history.state?.betweenUsStage === 'experience') {
+        return 'experience';
+      }
+    } catch {
+      // ignore history errors
+    }
+    return 'gift';
+  });
+  const [giftOpened, setGiftOpened] = useState(false);
+
   const [lang, setLang] = useState<Language>('ar');
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [effectsPausedByUser, setEffectsPausedByUser] = useState(false);
@@ -59,6 +72,33 @@ export default function App() {
       volume: activeConfig.music.defaultVolume,
     });
   }, [activeConfig.music.mood, activeConfig.music.defaultVolume]);
+
+  useEffect(() => {
+    try {
+      if (
+        window.history.state?.betweenUsStage !== 'experience' &&
+        window.history.state?.betweenUsStage !== 'gift'
+      ) {
+        window.history.replaceState(
+          { ...(window.history.state || {}), betweenUsStage: 'gift' },
+          '',
+        );
+      }
+    } catch {
+      // ignore history errors
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state?.betweenUsStage === 'experience') {
+        setStage('experience');
+      } else {
+        setStage('gift');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const themeVars = useMemo<CSSProperties>(() => {
     const fontDisplay =
@@ -136,6 +176,21 @@ export default function App() {
     }
   };
 
+  const handleContinueFromGift = () => {
+    setStage('experience');
+    try {
+      if (window.history.state?.betweenUsStage !== 'experience') {
+        window.history.pushState(
+          { ...(window.history.state || {}), betweenUsStage: 'experience' },
+          '',
+        );
+      }
+    } catch {
+      // ignore history errors
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const getSecret = (sectionId: 'opening' | 'journey' | 'letter' | 'gallery' | 'finale') => {
     return SECRET_NOTES.find((n) => n.sectionId === sectionId) ?? SECRET_NOTES[0];
   };
@@ -161,7 +216,15 @@ export default function App() {
           effectsPausedByUser={effectsPausedByUser}
         />
 
-        <div className="relative z-10">
+        {stage === 'gift' && (
+          <GiftWelcomeScreen
+            isOpened={giftOpened}
+            onOpenGift={() => setGiftOpened(true)}
+            onContinue={handleContinueFromGift}
+          />
+        )}
+
+        <div className={stage === 'experience' ? 'relative z-10' : 'hidden'}>
           <TopNav
             lang={lang}
             onToggleLang={handleToggleLang}
